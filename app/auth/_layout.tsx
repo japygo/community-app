@@ -1,6 +1,6 @@
 import { Link, Stack } from "expo-router";
-import { Foundation } from "@expo/vector-icons";
 import { colors } from "@/constants";
+import { Foundation } from "@expo/vector-icons";
 
 export default function AuthLayout() {
   return (
@@ -22,6 +22,13 @@ export default function AuthLayout() {
               <Foundation name="home" size={28} color={colors.BLACK} />
             </Link>
           ),
+        }}
+      />
+      <Stack.Screen
+        name="login"
+        options={{
+          title: "이메일 로그인",
+          headerShown: true,
         }}
       />
     </Stack>
