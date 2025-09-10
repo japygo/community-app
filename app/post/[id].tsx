@@ -2,8 +2,9 @@ import { useLocalSearchParams } from "expo-router";
 import useGetPost from "@/hooks/queries/useGetPost";
 import AuthRoute from "@/components/AuthRoute";
 import {
+  KeyboardAvoidingView,
+  Platform,
   Pressable,
-  SafeAreaView,
   ScrollView,
   StyleSheet,
   Text,
@@ -12,10 +13,14 @@ import {
 import { colors } from "@/constants";
 import FeedItem from "@/components/FeedItem";
 import InputField from "@/components/InputField";
-import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 import useCreateComment from "@/hooks/queries/useCreateComment";
 import { useRef, useState } from "react";
 import CommentItem from "@/components/CommentItem";
+import useKeyboard from "@/hooks/useKeyboard";
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+} from "react-native-safe-area-context";
 
 export default function PostDetailScreen() {
   const { id } = useLocalSearchParams();
@@ -23,6 +28,8 @@ export default function PostDetailScreen() {
   const createComment = useCreateComment();
   const [content, setContent] = useState("");
   const scrollRef = useRef<ScrollView | null>(null);
+  const { isKeyboardVisible } = useKeyboard();
+  const insets = useSafeAreaInsets();
 
   if (isPending || isError) {
     return <></>;
@@ -43,9 +50,16 @@ export default function PostDetailScreen() {
 
   return (
     <AuthRoute>
-      <SafeAreaView style={styles.container}>
-        <KeyboardAwareScrollView
+      <SafeAreaView
+        style={styles.container}
+        edges={["bottom", "left", "right"]}
+      >
+        <KeyboardAvoidingView
           contentContainerStyle={styles.awareScrollViewContainer}
+          behavior="height"
+          keyboardVerticalOffset={
+            Platform.OS === "ios" || isKeyboardVisible ? 100 : insets.bottom
+          }
         >
           <ScrollView
             ref={scrollRef}
@@ -82,7 +96,7 @@ export default function PostDetailScreen() {
               }
             />
           </View>
-        </KeyboardAwareScrollView>
+        </KeyboardAvoidingView>
       </SafeAreaView>
     </AuthRoute>
   );
