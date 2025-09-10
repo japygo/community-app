@@ -2,6 +2,8 @@ import { useFonts } from "expo-font";
 import { SplashScreen, Stack } from "expo-router";
 import "react-native-reanimated";
 import { useEffect } from "react";
+import { QueryClientProvider } from "@tanstack/react-query";
+import queryClient from "@/api/queryClient";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -20,6 +22,14 @@ export default function RootLayout() {
     return null;
   }
 
+  return (
+    <QueryClientProvider client={queryClient}>
+      <RootNavigator />
+    </QueryClientProvider>
+  );
+}
+
+function RootNavigator() {
   return (
     <Stack>
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
