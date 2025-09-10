@@ -9,6 +9,7 @@ import { useNavigation } from "expo-router";
 import { useEffect } from "react";
 import CustomButton from "@/components/CustomButton";
 import PostWriteFooter from "@/components/PostWriteFooter";
+import ImagePreviewList from "@/components/ImagePreviewList";
 
 type FormValues = {
   title: string;
@@ -27,6 +28,10 @@ export default function PostWriteScreen() {
     },
   });
 
+  const onSubmit = (formValues: FormValues) => {
+    createPost.mutate(formValues);
+  };
+
   useEffect(() => {
     navigation.setOptions({
       headerRight: () => (
@@ -40,15 +45,12 @@ export default function PostWriteScreen() {
     });
   }, []);
 
-  const onSubmit = (formValues: FormValues) => {
-    createPost.mutate(formValues);
-  };
-
   return (
     <FormProvider {...postForm}>
       <KeyboardAwareScrollView style={styles.container}>
         <TitleInput />
         <DescriptionInput />
+        <ImagePreviewList imageUris={postForm.watch().imageUris} />
       </KeyboardAwareScrollView>
 
       <PostWriteFooter />
