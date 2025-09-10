@@ -2,19 +2,21 @@ import { useLocalSearchParams } from "expo-router";
 import useGetPost from "@/hooks/queries/useGetPost";
 import AuthRoute from "@/components/AuthRoute";
 import {
+  Keyboard,
   KeyboardAvoidingView,
   Platform,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   View,
 } from "react-native";
 import { colors } from "@/constants";
 import FeedItem from "@/components/FeedItem";
 import InputField from "@/components/InputField";
 import useCreateComment from "@/hooks/queries/useCreateComment";
-import { useRef, useState } from "react";
+import { Fragment, useRef, useState } from "react";
 import CommentItem from "@/components/CommentItem";
 import useKeyboard from "@/hooks/useKeyboard";
 import {
@@ -28,6 +30,8 @@ export default function PostDetailScreen() {
   const createComment = useCreateComment();
   const [content, setContent] = useState("");
   const scrollRef = useRef<ScrollView | null>(null);
+  const inputRef = useRef<TextInput | null>(null);
+  const [parentCommentId, setParentCommentId] = useState<number | null>(null);
   const { isKeyboardVisible } = useKeyboard();
   const insets = useSafeAreaInsets();
 
@@ -35,11 +39,28 @@ export default function PostDetailScreen() {
     return <></>;
   }
 
+  const handleReply = (commentId: number) => {
+    setParentCommentId(commentId);
+    inputRef.current?.focus();
+  };
+
+  const handleCancelReply = () => {
+    setParentCommentId(null);
+    Keyboard.dismiss();
+  };
+
   const handleSubmitComment = () => {
     const commentData = {
       postId: post.id,
       content: content,
     };
+
+    if (parentCommentId) {
+      createComment.mutate({ ...commentData, parentCommentId });
+      setContent("");
+      handleCancelReply();
+      return;
+    }
 
     createComment.mutate(commentData);
     setContent("");
@@ -74,17 +95,30 @@ export default function PostDetailScreen() {
             </View>
 
             {post.comments?.map((comment) => (
-              <CommentItem key={comment.id} comment={comment} />
+              <Fragment key={comment.id}>
+                <CommentItem
+                  parentCommentId={parentCommentId}
+                  onReply={() => handleReply(comment.id)}
+                  onCancelReply={handleCancelReply}
+                  comment={comment}
+                />
+                {comment.replies.map((reply) => (
+                  <CommentItem key={reply.id} comment={reply} isReply />
+                ))}
+              </Fragment>
             ))}
           </ScrollView>
 
           <View style={styles.commentInputContainer}>
             <InputField
+              ref={inputRef}
               value={content}
               returnKeyType="send"
               onSubmitEditing={handleSubmitComment}
               onChangeText={(text) => setContent(text)}
-              placeholder="댓글을 남겨보세요."
+              placeholder={
+                parentCommentId ? "답글 남기는중..." : "댓글을 남겨보세요."
+              }
               rightChild={
                 <Pressable
                   disabled={!content}
