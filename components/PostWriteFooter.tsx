@@ -7,6 +7,7 @@ import * as ImagePicker from "expo-image-picker";
 import useUploadImages from "@/hooks/queries/useUploadImages";
 import { getFormDataImages } from "@/utils/image";
 import { useFormContext, useWatch } from "react-hook-form";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 
 function PostWriteFooter() {
   const inset = useSafeAreaInsets();
@@ -43,6 +44,12 @@ function PostWriteFooter() {
     <View style={[styles.container, { paddingBottom: inset.bottom }]}>
       <Pressable style={styles.footerIcon} onPress={handleOpenImagePick}>
         <Ionicons name="camera" size={20} color={colors.BLACK} />
+      </Pressable>
+      <Pressable
+        style={styles.footerIcon}
+        onPress={() => setValue("isVoteOpen", true)}
+      >
+        <MaterialCommunityIcons name="vote" size={20} color={colors.BLACK} />
       </Pressable>
     </View>
   );
