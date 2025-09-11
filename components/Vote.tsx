@@ -1,10 +1,12 @@
-import React, { Fragment } from "react";
+import React, { Fragment, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { PostVote } from "@/types";
 import { colors } from "@/constants";
 import { Feather } from "@expo/vector-icons";
 import useAuth from "@/hooks/queries/useAuth";
 import CustomButton from "@/components/CustomButton";
+import VoteOption from "@/components/VoteOption";
+import useCreateVote from "@/hooks/queries/useCreateVote";
 
 interface VoteProps {
   postId: number;
@@ -14,6 +16,12 @@ interface VoteProps {
 
 function Vote({ postId, postVotes, voteCount }: VoteProps) {
   const { auth } = useAuth();
+  const [selectedId, setSelectedId] = useState<number>();
+  const createVote = useCreateVote();
+
+  const handleVote = () => {
+    createVote.mutate({ postId: postId, voteOptionId: Number(selectedId) });
+  };
 
   return (
     <View style={styles.container}>
@@ -34,9 +42,24 @@ function Vote({ postId, postVotes, voteCount }: VoteProps) {
         return (
           <Fragment key={vote.id}>
             {vote.options.map((option) => {
-              return <Text key={option.id}>{option.content}</Text>;
+              return (
+                <VoteOption
+                  key={option.id}
+                  isVoted={isVoted}
+                  isSelected={option.id === selectedId}
+                  onSelectOption={() => setSelectedId(Number(option.id))}
+                  option={option}
+                  totalCount={voteCount}
+                />
+              );
             })}
-            {!isVoted && <CustomButton label="투표하기" onPress={() => {}} />}
+            {!isVoted && (
+              <CustomButton
+                label="투표하기"
+                disabled={!selectedId}
+                onPress={handleVote}
+              />
+            )}
           </Fragment>
         );
       })}
