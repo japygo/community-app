@@ -16,10 +16,6 @@ export default function ProfileScreen() {
   const { data: profile } = useGetUserProfile(Number(userId));
   const { nickname, introduce, imageUri } = profile || {};
 
-  if (Number(userId) === Number(auth.id)) {
-    return <Redirect href="/my" />;
-  }
-
   useEffect(() => {
     navigation.setOptions({
       headerStyle: {
@@ -27,6 +23,10 @@ export default function ProfileScreen() {
       },
     });
   }, [navigation]);
+
+  if (Number(userId) === Number(auth.id)) {
+    return <Redirect href="/my" />;
+  }
 
   return (
     <AuthRoute>
