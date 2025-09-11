@@ -1,5 +1,6 @@
 import React from "react";
 import {
+  Alert,
   Modal,
   Pressable,
   SafeAreaView,
@@ -10,13 +11,38 @@ import {
 import { useFieldArray, useFormContext, useWatch } from "react-hook-form";
 import { colors } from "@/constants";
 import { Feather } from "@expo/vector-icons";
+import VoteInput from "@/components/VoteInput";
+import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
+import { VoteOption } from "@/types";
 
 function VoteModal() {
   const { control, setValue } = useFormContext();
-  const [isVoteOpen] = useWatch({ control, name: ["isVoteOpen"] });
-  const { fields } = useFieldArray({ control, name: "voteOptions" });
+  const [voteOptions, isVoteOpen] = useWatch({
+    control,
+    name: ["voteOptions", "isVoteOpen"],
+  });
+  const { fields, append, remove } = useFieldArray({
+    control,
+    name: "voteOptions",
+  });
 
-  console.log(fields);
+  const handleAppendVote = () => {
+    const priorities = voteOptions.map(
+      (option: VoteOption) => option.displayPriority,
+    );
+    const nextPriority = Math.max(...priorities) + 1;
+    append({ displayPriority: nextPriority, content: "" });
+  };
+
+  const handleSubmitVote = () => {
+    if (voteOptions.length < 2) {
+      Alert.alert("투표 항목을 2개이상 추가해주세요.");
+      return;
+    }
+
+    setValue("isVoteAttached", true);
+    setValue("isVoteOpen", false);
+  };
 
   return (
     <Modal visible={isVoteOpen} animationType="slide">
@@ -29,8 +55,26 @@ function VoteModal() {
             <Feather name="arrow-left" size={28} color={colors.BLACK} />
           </Pressable>
           <Text style={styles.headerTitle}>투표</Text>
-          <Text style={styles.headerRight}>첨부</Text>
+          <Text style={styles.headerRight} onPress={handleSubmitVote}>
+            첨부
+          </Text>
         </View>
+        <KeyboardAwareScrollView
+          contentContainerStyle={{ gap: 12, padding: 16 }}
+        >
+          {fields.map((field, index) => {
+            return (
+              <VoteInput
+                key={field.id}
+                index={index}
+                onRemove={() => remove(index)}
+              />
+            );
+          })}
+          <Pressable onPress={handleAppendVote}>
+            <Text style={styles.addVoteText}>+ 항목추가</Text>
+          </Pressable>
+        </KeyboardAwareScrollView>
       </SafeAreaView>
     </Modal>
   );
@@ -61,6 +105,12 @@ const styles = StyleSheet.create({
     color: colors.ORANGE_600,
     paddingVertical: 10,
     paddingHorizontal: 15,
+  },
+  addVoteText: {
+    fontSize: 14,
+    fontWeight: "bold",
+    color: colors.GRAY_500,
+    textAlign: "center",
   },
 });
 
