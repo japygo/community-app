@@ -8,6 +8,7 @@ import Toast from "react-native-toast-message";
 import useAuth from "@/hooks/queries/useAuth";
 import { ActionSheetProvider } from "@expo/react-native-action-sheet";
 import * as Notifications from "expo-notifications";
+import useNotificationObserver from "@/hooks/useNotificationObserver";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -47,6 +48,7 @@ export default function RootLayout() {
 
 function RootNavigator() {
   const { auth } = useAuth();
+  useNotificationObserver();
 
   useEffect(() => {
     auth.id &&
