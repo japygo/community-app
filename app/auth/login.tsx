@@ -4,6 +4,7 @@ import { FormProvider, useForm } from "react-hook-form";
 import EmailInput from "@/components/EmailInput";
 import PasswordInput from "@/components/PasswordInput";
 import useAuth from "@/hooks/queries/useAuth";
+import usePushNotification from "@/hooks/usePushNotification";
 
 type FormValues = {
   email: string;
@@ -12,6 +13,7 @@ type FormValues = {
 
 export default function LoginScreen() {
   const { loginMutation } = useAuth();
+  const { expoPushToken } = usePushNotification();
   const loginForm = useForm<FormValues>({
     defaultValues: {
       email: "",
@@ -20,8 +22,7 @@ export default function LoginScreen() {
   });
 
   const onSubmit = (formValues: FormValues) => {
-    const { email, password } = formValues;
-    loginMutation.mutate({ email, password });
+    loginMutation.mutate({ ...formValues, expoPushToken });
   };
 
   return (
