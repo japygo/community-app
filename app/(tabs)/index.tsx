@@ -1,15 +1,35 @@
-import { Pressable, SafeAreaView, StyleSheet } from "react-native";
+import {
+  Image,
+  Platform,
+  Pressable,
+  SafeAreaView,
+  StatusBar,
+  StyleSheet,
+  View,
+} from "react-native";
 import FeedList from "@/components/FeedList";
 import { colors } from "@/constants";
 import useAuth from "@/hooks/queries/useAuth";
 import { router } from "expo-router";
 import Ionicons from "@expo/vector-icons/Ionicons";
+import SearchInput from "@/components/SearchInput";
 
 export default function HomeScreen() {
   const { auth } = useAuth();
 
   return (
     <SafeAreaView style={styles.container}>
+      <View style={styles.inputContainer}>
+        <Image
+          source={require("@/assets/images/logo.png")}
+          style={styles.logo}
+        />
+        <SearchInput
+          readOnly
+          placeholder="글 제목 검색"
+          onPress={() => router.push("/post/search")}
+        />
+      </View>
       <FeedList />
       {auth.id && (
         <Pressable
@@ -27,6 +47,18 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.WHITE,
+  },
+  inputContainer: {
+    marginBottom: 8,
+    paddingHorizontal: 16,
+    gap: 8,
+    backgroundColor: colors.WHITE,
+    flexDirection: "row",
+    paddingTop: Platform.OS === "android" ? StatusBar.currentHeight : 0,
+  },
+  logo: {
+    height: 44,
+    width: 44,
   },
   writeButton: {
     position: "absolute",
