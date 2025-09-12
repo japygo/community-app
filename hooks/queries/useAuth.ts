@@ -10,6 +10,8 @@ import { removeHeader, setHeader } from "@/utils/header";
 import queryClient from "@/api/queryClient";
 import { useEffect } from "react";
 import { queryKeys } from "@/constants";
+import Toast from "react-native-toast-message";
+import { AxiosError } from "axios";
 
 function useGetMe() {
   const { data, isError, isSuccess } = useQuery({
@@ -36,6 +38,12 @@ function useGetMe() {
   return { data };
 }
 
+type ResponseError = AxiosError<{
+  statusCode: number;
+  message: string;
+  error: string;
+}>;
+
 function useLogin() {
   return useMutation({
     mutationFn: postLogin,
@@ -45,8 +53,11 @@ function useLogin() {
       queryClient.fetchQuery({ queryKey: [queryKeys.AUTH, queryKeys.GET_ME] });
       router.replace("/");
     },
-    onError: () => {
-      //
+    onError: (error: ResponseError) => {
+      Toast.show({
+        type: "error",
+        text1: error.response?.data.message,
+      });
     },
   });
 }
@@ -55,8 +66,11 @@ function useSignup() {
   return useMutation({
     mutationFn: postSignup,
     onSuccess: () => router.replace("/auth/login"),
-    onError: () => {
-      //
+    onError: (error: ResponseError) => {
+      Toast.show({
+        type: "error",
+        text1: error.response?.data.message,
+      });
     },
   });
 }
